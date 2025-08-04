@@ -1,0 +1,30 @@
+﻿@model HospitalNew517.Models.ViewModel.BookAppointmentVM
+
+<h2 class="text-center mb-4">حجز موعد</h2>
+
+<div class="container">
+    <form asp-action="BookAnAppointment" method="post" class="card p-4 shadow-sm">
+        <div class="mb-3">
+            <label asp-for="Appointment.PatientId" class="form-label">المريض</label>
+            <select asp-for="Appointment.PatientId" class="form-select" asp-items="@(new SelectList(Model.Patients, "Id", "Name"))">
+                <option value="">اختر مريض</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Appointment.DoctorId" class="form-label">الدكتور</label>
+            <select asp-for="Appointment.DoctorId" class="form-select" asp-items="@(new SelectList(Model.Doctors, "Id", "Name"))">
+                <option value="">اختر دكتور</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Appointment.AppointmentDate" class="form-label">تاريخ الموعد</label>
+            <input asp-for="Appointment.AppointmentDate" class="form-control" type="datetime-local" />
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary px-4">حجز الموعد</button>
+        </div>
+    </form>
+</div>
