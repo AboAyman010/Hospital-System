@@ -1,0 +1,24 @@
+﻿@model Appointment
+
+<div class="container">
+    <h3>
+        Complete Book With Dr: @Model.Doctor?.Name
+    </h3>
+</div>
+
+<form asp-action="Enroll" asp-controller="Home" method="post">
+    <!-- Doctor ID -->
+    <input type="hidden" name="drId" value="@Model.DoctorId" />
+
+    <div class="mb-3">
+        <label for="PatientName" class="form-label">Enter Your Name</label>
+        <input type="text" name="PatientName" class="form-control" id="PatientName" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="AppointmentDate" class="form-label">Enter Date</label>
+        <input type="datetime-local" name="AppointmentDate" class="form-control" id="AppointmentDate" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+</form>

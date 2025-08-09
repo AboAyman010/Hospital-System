@@ -1,0 +1,17 @@
+﻿<h4>المرضى:</h4>
+<ul>
+    @foreach (var patient in Model.Patients)
+    {
+        <li>@patient.Id - @patient.Name</li>
+
+    }
+</ul>
+
+<h4>الدكاترة:</h4>
+<ul>
+    @foreach (var doctor in Model.Doctors)
+    {
+        <li>@doctor.Id - @doctor.Name</li>
+
+    }
+</ul>

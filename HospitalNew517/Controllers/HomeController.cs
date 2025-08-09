@@ -18,55 +18,87 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    public IActionResult Index(string doctorName, int? specializationId)
+    public IActionResult Index()
     {
-        var doctors = _Context.Doctors.Include(d => d.Specialization).AsQueryable();
-        if(doctorName is not null)
-        {
-            doctors = doctors.Where(e => e.Name.Contains(doctorName));
-        }
-        if (specializationId is not null)
-        {
-            doctors = doctors.Where(e => e.SpecializationId == specializationId);
-        }
-        return View(doctors.ToList());
+        var Appointments = _Context.Appointments.Include(e => e.Doctor).Include(e => e.Patient);
+        return View(Appointments.ToList());
     }
     public IActionResult Privacy()
     {
         return View();
     }
-    public IActionResult Appointments()
+    public IActionResult Appointments(ProductFilterVM productFilterVM,int page=1)
     {
-        var Appointments = _Context.Appointments.Include(e => e.Doctor).ThenInclude(e => e.Specialization).Include(e => e.Patient);
-        return View(Appointments.ToList());
-    }
-    public IActionResult BookAnAppointment()
-    {
-        var model = new BookAppointmentVM
+        var Appointments = _Context.Appointments.Include(e => e.Doctor).ThenInclude(e => e.Specialization).Include(e => e.Patient).AsQueryable();
+        if (productFilterVM.DoctorName is not null)
         {
-            Appointment = new Appointment(),
-            Doctors = _Context.Doctors.ToList(),
-            Patients = _Context.Patients.ToList()
-        };
-
-        return View(model);
-    }
-
-    [HttpPost]
-    public IActionResult BookAnAppointment(BookAppointmentVM model)
-    {
-        if (ModelState.IsValid)
+            Appointments = Appointments.Where(e => e.Doctor.Name.Contains(productFilterVM.DoctorName));
+            ViewBag.DoctorName = productFilterVM.DoctorName;
+        }
+        if (productFilterVM.SpecializationId is not null)
         {
-            _Context.Appointments.Add(model.Appointment);
-            _Context.SaveChanges();
-            return RedirectToAction("Appointments"); 
+            Appointments = Appointments.Where(e => e.Doctor.SpecializationId == productFilterVM.SpecializationId);
+            ViewBag.SpecializationId = productFilterVM.SpecializationId;
         }
 
-        model.Doctors = _Context.Doctors.ToList();
-        model.Patients = _Context.Patients.ToList();
-        return View(model);
+        //pagination
+        double totalPages =Math.Ceiling(Appointments.Count() / 8.0);
+        int CurrentPage = page;
+        ViewBag.totalPages = totalPages;
+        ViewBag.CurrentPage = CurrentPage;
+
+        Appointments = Appointments.Skip((page-1) * 2).Take(4);
+
+
+
+        //Returned data
+       var Specializations= _Context.Specializations.ToList();
+        ViewBag.Specializations = Specializations;
+        return View(Appointments.ToList());
+    }
+   
+    public IActionResult Enroll(int id)
+    {
+        var appointment = _Context.Appointments
+                .Include(e => e.Doctor) //  Õ„Ì· »Ì«‰«  «·œﬂ Ê—
+                .FirstOrDefault(e => e.Id == id);
+        if (appointment == null)
+        {
+            return NotFound();
+        }
+
+        return View(appointment);
+    }
+    [HttpPost]
+    public IActionResult Enroll(int drId, string patientName, DateTime appointmentDate)
+    {
+        // ≈‰‘«¡ «·„—Ì÷ Ê—»ÿÂ »«·œﬂ Ê—
+        var patient = new Patient
+        {
+            Name = patientName,
+            DoctorId = drId // „Â„ Ãœ« ⁄·‘«‰ «· FK Ì‘ €·
+        };
+        _Context.Patients.Add(patient);
+        _Context.SaveChanges();
+
+        // ≈‰‘«¡ «·„Ê⁄œ
+        var appointment = new Appointment
+        {
+            DoctorId = drId,
+            PatientId = patient.Id,
+            AppointmentDate = appointmentDate
+        };
+        _Context.Appointments.Add(appointment);
+        _Context.SaveChanges();
+
+        return RedirectToAction("Index");
     }
 
+
+    public IActionResult ViewAllAppointment()
+    {
+        return Redirect("/Home/Index#appointments");
+    }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

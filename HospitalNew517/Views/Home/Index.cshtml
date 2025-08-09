@@ -1,35 +1,78 @@
-﻿@{
+﻿@model List<Appointment>
+@{
     ViewData["Title"] = "عن المستشفى";
 }
 
 <div class="container mt-5">
-    <div class="row">
-        <div class="col-md-6">
-            <img src="~/images/hospital.png" class="img-fluid rounded shadow" alt="صورة المستشفى" height="500" width="500" />
+    <div class="row g-4">
+        <!-- صورة المستشفى -->
+        <div class="col-md-5">
+            <img src="~/images/hospital.png" class="img-fluid rounded shadow-lg" alt="صورة المستشفى"  />
         </div>
-        <div class="col-md-6">
-            <h2 class="mb-3">مستشفى الشفاء</h2>
-            <p class="lead">
-                مستشفى الشفاء هي مؤسسة طبية متكاملة تهدف لتقديم رعاية صحية متميزة من خلال أحدث الأجهزة والتقنيات، وفريق طبي ذو خبرة عالية.
+
+        <!-- معلومات المستشفى -->
+        <div class="col-md-7">
+            <h2 class="fw-bold text-primary mb-3">🏥 مستشفى الشفاء</h2>
+            <p class="lead text-secondary">
+                مستشفى الشفاء هي مؤسسة طبية متكاملة تهدف لتقديم رعاية صحية متميزة
+                من خلال أحدث الأجهزة والتقنيات، وفريق طبي ذو خبرة عالية.
             </p>
             <p>
-                نعمل على مدار الأسبوع لتوفير أفضل الخدمات للمرضى في مختلف التخصصات، مع الالتزام بأعلى معايير الجودة والإنسانية في التعامل.
+                نعمل على مدار الأسبوع لتوفير أفضل الخدمات للمرضى في مختلف التخصصات،
+                مع الالتزام بأعلى معايير الجودة والإنسانية في التعامل.
             </p>
-            <ul class="list-group list-group-flush mt-3">
+
+            <!-- تفاصيل -->
+            <ul class="list-group list-group-flush shadow-sm rounded">
                 <li class="list-group-item">📍 <strong>العنوان:</strong> القاهرة، شارع الثورة، بجوار محطة البنزين</li>
-                <li class="list-group-item">📞 <strong>الهاتف:</strong> 01234567890 - 01111222333</li>
+                <li class="list-group-item">📞 <strong>الهاتف:</strong> 01095749729</li>
                 <li class="list-group-item">🕒 <strong>ساعات العمل:</strong> من 8 صباحًا حتى 10 مساءً يوميًا، بما في ذلك العطلات</li>
                 <li class="list-group-item">💡 <strong>التخصصات:</strong> باطنة، أطفال، جلدية، نساء وتوليد، عظام، قلب، أنف وأذن، مخ وأعصاب، وغيرهم</li>
                 <li class="list-group-item">👨‍⚕️ <strong>عدد الأطباء:</strong> أكثر من 50 طبيبًا واستشاريًا</li>
                 <li class="list-group-item">🏥 <strong>عدد العيادات:</strong> 20 عيادة خارجية</li>
             </ul>
-
-            <div class="mt-4">
-                <a href="https://localhost:7039/Home/Appointments" class="btn btn-primary btn-lg">
-                    احجز موعدك الآن
-                </a>
-            </div>
         </div>
     </div>
-</div>
 
+    <!-- جدول المواعيد -->
+    <div class="mt-5" id="appointments">
+        <h4 class="mb-3">📅 المواعيد المحجوزة</h4>
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-striped table-hover align-middle text-center">
+                <thead class="table-primary">
+                    <tr>
+                        <th>اسم الدكتور</th>
+                        <th>اسم المريض</th>
+                        <th>تاريخ الحجز</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Doctor.Name</td>
+                                <td>@item.Patient.Name</td>
+                                <td>@item.AppointmentDate.ToString("yyyy/MM/dd HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-muted">لا توجد مواعيد محجوزة حاليًا</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- زر الحجز -->
+    <div class="text-center mt-4">
+        <a href="/Home/Appointments" class="btn btn-lg btn-success shadow">
+            📌 احجز موعدك الآن
+        </a>
+    </div>
+</div>

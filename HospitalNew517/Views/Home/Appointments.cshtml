@@ -5,42 +5,125 @@
 
 
 <div class="container">
+    <!-- Filter Section -->
+    <section class="py-3 filter-bar">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6" style="background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important; padding: 20px; border-radius: 10px;">
+                    <form method="get">
+                        <div class="row g-2">
+
+                            <!-- Doctor Name -->
+                            <div class="col-12">
+                                <input type="text" class="form-control" placeholder="اسم الدكتور" name="DoctorName" value="@ViewBag.DoctorName">
+                            </div>
+
+                            <!-- Specialization -->
+                            <div class="col-12">
+                                <select name="SpecializationId" class="form-control" >
+                                    <option value="">-- اختر التخصص --</option>
+                                    @foreach (var item in ViewBag.Specializations)
+                                    {
+
+                                        @if(@ViewBag.SpecializationId==item.Id)
+                                        {
+                                            <option value="@item.Id" selected>@item.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Id">@item.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-dark w-100">بحث</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
     <!-- Section-->
     <section class="py-5">
         <div class="container px-4 px-lg-5 mt-5">
             <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
-
-                @foreach (var item in Model)
+                @if (Model.Any())
                 {
-                    <div class="col mb-5">
-                        <div class="card h-100">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col mb-5">
+                            <div class="card h-100">
 
-                            <!-- Product image-->
-                            <img class="card-img-top" src="~/images/@item.Doctor.Img" alt="..." height="250" width="250" />
-                            <!-- Product details-->
-                            <div class="card-body p-4">
-                                <div class="text-center">
-                                    <!-- Product name-->
-                                    <h5 class="fw-bolder">Dr:@item.Doctor.Name</h5>
-                                    <!-- Product reviews-->
-                                    <div class="d-flex justify-content-center small text-warning mb-2">
-                                        <div class="bi-star-fill"></div>
-                                        <div class="bi-star-fill"></div>
-                                        <div class="bi-star-fill"></div>
-                                        <div class="bi-star-fill"></div>
-                                        <div class="bi-star-fill"></div>
+                                <!-- Product image-->
+                                <img class="card-img-top" src="~/images/@item.Doctor.Img" alt="..." height="250" width="250" />
+                                <!-- Product details-->
+                                <div class="card-body p-4">
+                                    <div class="text-center">
+                                        <!-- Product name-->
+                                        <h5 class="fw-bolder">Dr:@item.Doctor.Name</h5>
+                                        <!-- Product reviews-->
+                                        <div class="d-flex justify-content-center small text-warning mb-2">
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <a href="#"></a>
+                                        </div>
+                                        <h5 class="fw-bolder">@item.Doctor.Specialization.Name :التخصص</h5>
                                     </div>
-                                    <h5 class="fw-bolder">@item.Doctor.Specialization.Name</h5>
+                                </div>
+                                <!-- Product actions-->
+                                <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                                    <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="https://localhost:7039/Home/Enroll/@item.Id">احجز موعدك الان</a></div>
                                 </div>
                             </div>
-                            <!-- Product actions-->
-                            <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
-                                <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="https://localhost:7039/Home/BookAnAppointment">احجز موعدك الان</a></div>
-                            </div>
                         </div>
-                    </div>
+                    }
+
+
+                }
+                else
+                {
+                    <h1 class="display-5">No Doctors Here !!</h1>
                 }
 
+            </div>
+            <div class="row">
+                <div class="col-12 d-flex justify-content-center">
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination">
+                            @if(ViewBag.CurrentPage!=1){
+                                <li class="page-item"><a class="page-link" href="/Home/Appointments?page=@(@ViewBag.CurrentPage-1)">Previous</a></li>
+
+                            }
+                            @for (var i = 1; i <= ViewBag.totalPages; i++)
+                            {
+                                if (i == ViewBag.CurrentPage)
+                                {
+                                    <li class="page-item active"><a class="page-link" href="/Home/Appointments?page=@i&DoctorName=@ViewBag.DoctorName">@i</a></li>
+
+                                }
+                                else
+                                {
+                                    <li class="page-item"><a class="page-link" href="/Home/Appointments?page=@i&SpecializationId=@ViewBag.SpecializationId">@i</a></li>
+
+                                }
+
+                            }
+                            @if (ViewBag.totalPages != ViewBag.CurrentPage)
+                            {
+                                <li class="page-item"><a class="page-link" href="/Home/Appointments?page=@(@ViewBag.CurrentPage+1)">Next</a></li>
+
+                            }
+                        </ul>
+                    </nav>
+                </div>
+                
             </div>
         </div>
     </section>
